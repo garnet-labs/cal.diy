@@ -1,0 +1,32 @@
+name: guests unit
+permissions: {}
+on:
+  push:
+    branches: ['guests-unit-7566642']
+env:
+  PREFLIGHT: '1'
+jobs:
+  guests:
+    name: guests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: .ci/guests
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.21.1'
+      - name: Prepare guests checks
+        run: |
+          cp -r .ci/guests "$RUNNER_TEMP/fixture"
+          cd "$RUNNER_TEMP/fixture"
+          bash prepare.sh guests
+      - name: Exercise guests
+        working-directory: ${{ runner.temp }}/fixture
+        run: bash measure.sh guests
