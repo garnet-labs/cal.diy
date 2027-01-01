@@ -144,7 +144,7 @@ export const addGuestsHandler = async ({ ctx, input }: AddGuestsOptions) => {
   await eventManager.updateCalendarAttendees(evt, booking);
 
   try {
-    await sendAddGuestsEmails(evt, guests, booking.eventType?.metadata);
+    await sendAddGuestsEmails(evt, guests);
   } catch (err) {
     console.log("Error sending AddGuestsEmails");
   }
